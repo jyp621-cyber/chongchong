@@ -228,14 +228,15 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 .cell{border-right:1px solid var(--line-soft);border-top:1px solid var(--line-soft);padding:4px 4px 6px;display:flex;flex-direction:column;gap:2px;min-width:0;cursor:pointer;overflow:hidden}
 .cell:nth-child(7n){border-right:0}
 .cell:hover{background:var(--sunk)}
-.cell .ch{display:flex;flex-direction:column;align-items:center;gap:0;margin-bottom:2px}
+.cell .ch{display:flex;flex-direction:column;align-items:center;gap:0;margin-bottom:2px;position:relative}
 .cell .num{font-size:12px;font-weight:500;min-width:26px;height:26px;padding:0 6px;border-radius:13px;display:grid;place-items:center;white-space:nowrap;font-variant-numeric:tabular-nums}
 .cell .num:hover{background:var(--hover)}
 .cell.out .num{color:var(--faint)}
 .cell.sun .num,.cell.hol .num{color:var(--sun)}
 .cell.out.sun .num,.cell.out.hol .num{opacity:.6}
 .cell.today .num{background:var(--today);color:var(--on-accent);font-weight:700}
-.cell .hname{font-size:10px;color:var(--sun);line-height:1.1;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell .nw{position:relative;display:inline-block}
+.cell .hname{position:absolute;left:100%;margin-left:2px;top:7px;max-width:52px;font-size:10px;color:var(--sun);line-height:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ev{display:flex;align-items:center;gap:6px;width:100%;font-size:12px;line-height:20px;height:20px;padding:0 6px;border-radius:4px;text-align:left;white-space:nowrap;overflow:hidden;color:var(--fg)}
 .ev:hover{background:var(--hover)}
 .ev .edot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
@@ -999,16 +1000,16 @@ function renderCal(){
     const cls="cell"+(d.getMonth()!==v.getMonth()?" out":"")+(dow===0?" sun":"")+(HOL[ds]?" hol":"")+(ds===today?" today":"");
     const items=onDay(list,ds).sort((a,b)=>(b.start!==b.end)-(a.start!==a.end)||calOrder(a,b));
     const kids=[h("div",{class:"ch"},
-      h("button",{type:"button",class:"num",text:(d.getDate()===1?(d.getMonth()+1)+"월 ":"")+d.getDate(),title:"이 날 목록 보기","aria-label":mdw(ds)+" 목록 보기",
+      h("span",{class:"nw"},h("button",{type:"button",class:"num",text:(d.getDate()===1?(d.getMonth()+1)+"월 ":"")+d.getDate(),title:"이 날 목록 보기","aria-label":mdw(ds)+" 목록 보기",
         onclick:e=>{e.stopPropagation();state.sel=ds;setView("day")}}),
-      HOL[ds]?h("span",{class:"hname",text:HOL[ds]}):null)];
+      HOL[ds]?h("span",{class:"hname",text:HOL[ds]}):null))];
     // 휴가는 '더보기' 아래 맨 아랫줄에 고정. 나머지는 남은 줄 안에서 (넘치면 마지막 줄이 'N개 더보기')
     const vac=items.filter(t=>t.cat==="vacation"),work=items.filter(t=>t.cat!=="vacation"&&t.start===t.end);
     const segs=lanes[Math.floor(i/7)].filter(g=>g.s<=ds&&ds<=g.e);
     const nl=segs.length?Math.max(...segs.map(g=>g.lane))+1:0;
     for(let k=0;k<nl;k++){const g=segs.find(x=>x.lane===k);
       kids.push(g&&g.s===ds?evChip(g.t,ds,dayDiff(g.s,g.e)+1):h("div",{class:"ev ph","aria-hidden":"true"}))}
-    const max=lines(HOL[ds]?12:0),slots=Math.max(1,max-vac.length-nl);
+    const max=lines(0),slots=Math.max(1,max-vac.length-nl);
     const show=work.length>slots?work.slice(0,slots-1):work;
     show.forEach(t=>kids.push(evChip(t,ds)));
     if(work.length>show.length){const n=work.length-show.length;kids.push(h("button",{type:"button",class:"more","aria-label":n+"개 더보기",
