@@ -430,7 +430,7 @@ dialog::backdrop{background:rgba(15,18,24,.5)}
   .evpop{width:calc(100vw - 32px)}
   .ctool .mtitle{font-size:18px}
 }
-.phone #catManage{display:none}
+.phone #catManage,.phone .nophone,.phone #nav,.phone #sideClose{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -462,16 +462,16 @@ dialog::backdrop{background:rgba(15,18,24,.5)}
     <button type="button" class="ibtn sidebtn" id="sideClose" aria-label="메뉴 숨기기" title="메뉴 숨기기 (M)"></button>
     </div>
     <nav class="nav" id="nav"></nav>
-    <div>
+    <div class="nophone">
       <div class="sech"><button type="button" class="sectog" data-sec="proj" aria-controls="projNav">프로젝트</button></div>
       <div class="rows" id="projNav"></div>
     </div>
-    <div>
+    <div class="nophone">
       <div class="sech"><button type="button" class="sectog" data-sec="cat" aria-controls="catNav">분류</button> <button type="button" class="linkbtn mng" id="catManage">관리</button></div>
       <div class="rows" id="catNav"></div>
     </div>
     <div class="sidefoot">
-      <div class="sfrow"><button type="button" class="linkbtn" id="exportBtn">백업 저장</button><button type="button" class="linkbtn" id="importBtn">백업 불러오기</button></div>
+      <div class="sfrow nophone"><button type="button" class="linkbtn" id="exportBtn">백업 저장</button><button type="button" class="linkbtn" id="importBtn">백업 불러오기</button></div>
       <div class="sfrow" hidden><button type="button" class="linkbtn" id="icsBtn" title="아직 안 끝난 일정을 .ics 파일로 저장 → 아이폰에서 열면 기본 캘린더에 추가">아이폰 캘린더로 내보내기</button></div>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
       <div class="sfrow"><button type="button" class="linkbtn" id="ghBtn">폰 동기화 (GitHub)</button></div>
@@ -712,9 +712,11 @@ if(PHONE)document.documentElement.classList.add("phone");
 (function prefs(){
   const v=LS.get("wc-view")||(LS.get("wc-tab")==="cal"?"cal":"day");if(["day","cal","cats","week"].includes(v))state.view=v;
   if(PHONE)state.view="day";
+  const phoneAll=()=>{state.proj="";state.hidden.clear()};
   state.proj=LS.get("wc-proj")||"";
   try{JSON.parse(LS.get("wc-hidden")||"[]").forEach(c=>state.hidden.add(c))}catch(e){}
   state.showDone=LS.get("wc-showdone")!=="0";
+  if(PHONE)phoneAll();
 })();
 function setView(v){const was=state.view;state.view=v;LS.set("wc-view",v);closePops();render();window.scrollTo(0,0);if(was!==v)fitWindow()}
 /* 창 크기: 캘린더는 화면 가득, 다른 보기는 처음 열 때의 오른쪽 고정창(폭 434, 작업 표시줄 위까지).
