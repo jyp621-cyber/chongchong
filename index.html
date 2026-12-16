@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>총총</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="총총">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cg%20transform%3D%22rotate(-5%2020%2022)%22%3E%3Cellipse%20cx%3D%2215%22%20cy%3D%2236.4%22%20rx%3D%224.6%22%20ry%3D%222%22%20fill%3D%22%23f0973a%22%2F%3E%3Cellipse%20cx%3D%2225.6%22%20cy%3D%2236.8%22%20rx%3D%224.4%22%20ry%3D%221.9%22%20fill%3D%22%23f0973a%22%2F%3E%3Cpath%20fill%3D%22%232a3140%22%20d%3D%22M9.6%2019.5C5.6%2016.4%203.8%2012.6%204.8%2011.3C6.3%2011%208.8%2014%2010.6%2017Z%22%2F%3E%3Cpath%20fill%3D%22%232a3140%22%20d%3D%22M30.8%2020.4C33.9%2023.3%2035.1%2027%2034.1%2028.1C32.6%2028.4%2031.1%2025.7%2030.3%2023.2Z%22%2F%3E%3Cpath%20fill%3D%22%232a3140%22%20d%3D%22M20.3%204.1C28.2%204%2032.6%2011.2%2032.6%2021.2C32.6%2030.2%2027.9%2036%2020.1%2036C12.2%2036%207.6%2030.4%207.9%2020.8C8.1%2011.3%2012.6%204.2%2020.3%204.1Z%22%2F%3E%3Cpath%20d%3D%22M19.8%204.4C19.1%202.6%2020.4%201.4%2021.7%202.1%22%20fill%3D%22none%22%20stroke%3D%22%232a3140%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M20%2012.6C18%209.6%2012.6%209.9%2012.4%2015.6C12.1%2019.2%2012.1%2024%2013.1%2028C14.6%2032.4%2017.1%2034%2020.1%2034C23%2034%2025.7%2032.4%2027.1%2028.1C28.2%2024.1%2028%2019.1%2027.7%2015.5C27.3%209.8%2022%209.6%2020%2012.6Z%22%20fill%3D%22%23fbf8f1%22%2F%3E%3Cellipse%20cx%3D%2216.7%22%20cy%3D%2216.9%22%20rx%3D%221.45%22%20ry%3D%221.9%22%20fill%3D%22%231d2026%22%2F%3E%3Cellipse%20cx%3D%2223.2%22%20cy%3D%2216.6%22%20rx%3D%221.45%22%20ry%3D%221.9%22%20fill%3D%22%231d2026%22%2F%3E%3Ccircle%20cx%3D%2217.2%22%20cy%3D%2216.2%22%20r%3D%22.55%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2223.7%22%20cy%3D%2215.9%22%20r%3D%22.55%22%20fill%3D%22%23fff%22%2F%3E%3Cellipse%20cx%3D%2214.5%22%20cy%3D%2221.6%22%20rx%3D%221.7%22%20ry%3D%221%22%20fill%3D%22%23f4a3a0%22%20opacity%3D%22.85%22%2F%3E%3Cellipse%20cx%3D%2225.5%22%20cy%3D%2221.3%22%20rx%3D%221.7%22%20ry%3D%221%22%20fill%3D%22%23f4a3a0%22%20opacity%3D%22.85%22%2F%3E%3Cpath%20d%3D%22M17.3%2019.9Q20%2018.5%2022.8%2019.8Q20.3%2023.3%2017.3%2019.9Z%22%20fill%3D%22%23f0973a%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -468,7 +471,7 @@ dialog::backdrop{background:rgba(15,18,24,.5)}
     </div>
     <div class="sidefoot">
       <div class="sfrow"><button type="button" class="linkbtn" id="exportBtn">백업 저장</button><button type="button" class="linkbtn" id="importBtn">백업 불러오기</button></div>
-      <div class="sfrow"><button type="button" class="linkbtn" id="icsBtn" title="아직 안 끝난 일정을 .ics 파일로 저장 → 아이폰에서 열면 기본 캘린더에 추가">아이폰 캘린더로 내보내기</button></div>
+      <div class="sfrow" hidden><button type="button" class="linkbtn" id="icsBtn" title="아직 안 끝난 일정을 .ics 파일로 저장 → 아이폰에서 열면 기본 캘린더에 추가">아이폰 캘린더로 내보내기</button></div>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
       <div class="sfrow"><button type="button" class="linkbtn" id="ghBtn">폰 동기화 (GitHub)</button></div>
       <div id="syncStatus">불러오는 중…</div>
