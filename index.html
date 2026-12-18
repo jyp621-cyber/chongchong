@@ -164,6 +164,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 .task:hover{background:linear-gradient(90deg,transparent,var(--hover) 8%,var(--hover) 92%,transparent)}
 .check{width:20px;height:20px;margin-top:1px;border-radius:50%;border:2px solid var(--c);background:var(--cb);display:grid;place-items:center;color:transparent;transition:color .12s}
 .check:hover{color:var(--c)}
+.check.nochk{visibility:hidden}
 .task.done .check{background:var(--c);color:var(--surface)}
 .tbody{min-width:0;cursor:pointer;display:flex;flex-direction:column;gap:2px;text-align:left}
 .ttl{font-size:14px;overflow-wrap:anywhere}
@@ -748,7 +749,7 @@ function clean(o){
   let title=String(o.title||"(제목 없음)").replace(/^\s*\[미팅\]\s*/,"");if(cat==="meeting")title="[미팅] "+title;
   // 휴가 분류면 "[휴가] 이름" 또는 "[휴가] 이름 (오후1차)" 모양으로 맞춤, 다른 분류로 바꾸면 [휴가] 뗌
   if(cat==="vacation"){const v=parseVac(title);title=vacTitle(v.name,v.vt)}else title=title.replace(/^\s*\[휴가\]\s*/,"");
-  return {project:String(o.project||"").trim().slice(0,40),title:title.slice(0,120),start,end,cat,status:st,memo:String(o.memo||"").slice(0,2000),updatedAt:o.updatedAt||0};
+  return {project:String(o.project||"").trim().slice(0,40),title:title.slice(0,120),start,end,cat,status:cat==="vacation"?"todo":st,memo:String(o.memo||"").slice(0,2000),updatedAt:o.updatedAt||0};
 }
 function setStatus(t){$("syncStatus").textContent=t}
 function saveLocal(){try{localStorage.setItem("wc-tasks",JSON.stringify(state.tasks));ghSoon();return true}catch(e){setStatus("저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.");return false}}
@@ -819,7 +820,9 @@ const projOk=t=>!state.proj||(state.proj==="-"?!t.project:t.project===state.proj
 const visible=()=>state.tasks.filter(t=>!state.hidden.has(t.cat)&&projOk(t));
 const listable=()=>visible().filter(t=>state.showDone||t.status!=="done");
 const onDay=(list,ds)=>list.filter(t=>t.start<=ds&&ds<=t.end);
-const isLate=t=>t.status!=="done"&&t.cat!=="vacation"&&t.end<todayStr();   // 휴가는 지나도 '기한 지남' 아님
+const isLate=t=>t.status!=="done"&&t.cat!=="vacation"&&t.end<todayStr();
+const isTodo=t=>t.status!=="done"&&t.cat!=="vacation";   // 남은 일 개수: 휴가는 완료 체크가 없어서 안 셈
+const isWork=t=>t.cat!=="vacation";   // 휴가는 지나도 '기한 지남' 아님
 const isMtg=t=>t.cat==="meeting";
 const calOrder=(a,b)=>isMtg(b)-isMtg(a)||byOrder(a,b);   // 캘린더에서는 미팅이 위로
 const byOrder=(a,b)=>(a.cat==="vacation")-(b.cat==="vacation")||(a.status==="done")-(b.status==="done")||(a.status==="doing"?0:1)-(b.status==="doing"?0:1)||a.end.localeCompare(b.end)||a.title.localeCompare(b.title);
@@ -838,11 +841,11 @@ function renderTodayPop(){
   const today=todayStr(),all=visible().filter(t=>t.status!=="done");
   const late=all.filter(isLate).sort((a,b)=>a.end.localeCompare(b.end));
   const items=onDay(visible(),today).filter(t=>!isLate(t)).sort(byOrder);
-  const open=items.filter(t=>t.status!=="done").length+late.length;
+  const open=items.filter(isTodo).length+late.length;
   $("tdSub").textContent=mdw(today)+(HOL[today]?" · "+HOL[today]:"")+" · "+(open?"남은 일 "+open+"개":"모두 끝!");
   const out=[];
   if(late.length)out.push(section("기한 지남",late.length,late,{late:true,showProj:true,showDate:true}));
-  if(items.length)out.push(section("오늘",items.filter(t=>t.status!=="done").length+"/"+items.length,items,{showProj:true}));
+  if(items.length)out.push(section("오늘",items.filter(isTodo).length+"/"+items.filter(isWork).length,items,{showProj:true}));
   if(!out.length)out.push(h("div",{class:"empty"},h("b",{text:"오늘은 할 일이 없어요"}),"총총, 쉬엄쉬엄 가도 됩니다."));
   $("tdBody").replaceChildren(...out);
 }
@@ -868,14 +871,14 @@ function maybeTodayPop(){
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.currentTarget.close()});
 })();
 function renderSide(){
-  const today=todayStr(),vis=visible(),open=vis.filter(t=>t.status!=="done");
+  const today=todayStr(),vis=visible(),open=vis.filter(isTodo);
   const todayN=open.filter(t=>(t.start<=today&&today<=t.end)||isLate(t)).length;
   const upN=open.filter(t=>t.end>=today&&t.end<=addDays(today,7)).length;
   const navs=[["day",todayIcon(),"오늘",todayN],["cal",ic("month"),"캘린더",""],["week",ic("report"),"주간 보고",""]].filter(n=>!PHONE||n[0]==="day");
   $("nav").replaceChildren(...navs.map(([k,i,l,n])=>h("button",{type:"button",class:"navi","aria-current":String(state.view===k),
     onclick:()=>{if(k==="day")state.sel=today;setView(k)}},i,h("span",{class:"lbl",text:l}),h("span",{class:"cnt",text:n||""}))));
   const ps=projects();if(state.proj&&state.proj!=="-"&&!ps.includes(state.proj))state.proj="";
-  const cntP=k=>state.tasks.filter(t=>t.status!=="done"&&!state.hidden.has(t.cat)&&(k===""||(k==="-"?!t.project:t.project===k))).length;
+  const cntP=k=>state.tasks.filter(t=>isTodo(t)&&!state.hidden.has(t.cat)&&(k===""||(k==="-"?!t.project:t.project===k))).length;
   const opts=[["","전체"],...ps.map(p=>[p,p])];if(state.tasks.some(t=>!t.project))opts.push(["-","프로젝트 없음"]);
   $("projNav").replaceChildren(...opts.map(([k,l])=>h("button",{type:"button",class:"rowi"+(state.proj===k?" sel":""),"aria-pressed":String(state.proj===k),
     onclick:()=>{state.proj=k;LS.set("wc-proj",k);closePops();render()}},
@@ -902,7 +905,7 @@ function taskRow(t,o){o=o||{};
   if(t.status==="doing")meta.push(h("span",{class:"st",text:"진행 중"}));
   if(o.showProj&&t.project)meta.push(h("span",{class:"tp",text:"# "+t.project}));
   const row=h("li",{class:"task "+cc(t.cat)+(t.status==="done"?" done":"")+(t.cat==="vacation"?" vac":"")+(isHl(t.cat)?" hl":"")},
-    h("button",{type:"button",class:"check","aria-label":t.status==="done"?"완료 취소":"완료로 표시",onclick:()=>toggleDone(t)},ic("check",12)),
+    t.cat==="vacation"?h("span",{class:"check nochk","aria-hidden":"true"}):h("button",{type:"button",class:"check","aria-label":t.status==="done"?"완료 취소":"완료로 표시",onclick:()=>toggleDone(t)},ic("check",12)),
     h("div",{class:"tbody",role:"button",tabindex:"0",onclick:()=>openEdit(t.id),onkeydown:e=>{if(e.key==="Enter"){e.preventDefault();openEdit(t.id)}}},
       h("span",{class:"ttl",text:t.title}),
       t.memo?h("span",{class:"tmemo",text:t.memo.split("\n")[0]}):null,
@@ -932,14 +935,14 @@ function renderDay(){
   if(HOL[ds])sub.push(" · ",h("span",{class:"hol",text:HOL[ds]}));
   const all=listable(),items=onDay(all,ds).sort(byOrder);
   const late=ds===today?all.filter(isLate).sort((a,b)=>a.end.localeCompare(b.end)):[];
-  const openN=items.filter(t=>t.status!=="done").length+late.length;
+  const openN=items.filter(isTodo).length+late.length;
   sub.push(" · 할 일 "+openN+"개");
   $("daySub").replaceChildren(...sub);
   $("dJump").value=ds;
   // 주간 띠 (월~일)
   const ws=addDays(ds,-((d.getDay()+6)%7)),vis=visible();
   $("week").replaceChildren(...[0,1,2,3,4,5,6].map(i=>{const s=addDays(ws,i),dd=parse(s);
-    const has=onDay(vis,s).some(t=>t.status!=="done");
+    const has=onDay(vis,s).some(isTodo);
     const cls="wd"+(dd.getDay()===0?" sun":"")+(HOL[s]?" hol":"")+(s===today?" today":"")+(s===ds?" sel":"");
     return h("button",{type:"button",class:cls,title:HOL[s]||"",onclick:()=>{state.sel=s;syncAdderDate();render()}},
       h("span",{class:"wdow",text:DOW[dd.getDay()]}),h("span",{class:"wnum",text:dd.getDate()}),h("span",{class:"wdot"+(has?"":" none")}))}));
@@ -947,7 +950,7 @@ function renderDay(){
   if(late.length)out.push(section("기한 지남",late.length,late,{late:true,showProj:true,showDate:true}));
   // 프로젝트별 제목 없이 한 목록으로 — 프로젝트 번호는 각 작업 아래 작은 글씨로
   // 제목은 위 '기한 지남'과 구분해야 할 때만 (오늘/날짜). 개수는 위 '할 일 N개'에 이미 있음
-  if(items.length)out.push(late.length?section(rel||md(ds),items.filter(t=>t.status!=="done").length+"/"+items.length,items,{showProj:true})
+  if(items.length)out.push(late.length?section(rel||md(ds),items.filter(isTodo).length+"/"+items.filter(isWork).length,items,{showProj:true})
     :h("ul",{class:"tasks"},...items.map(t=>taskRow(t,{showProj:true}))));
   if(!items.length&&!late.length)out.push(h("div",{class:"empty"},h("b",{text:"이 날은 비어 있습니다"}),"아래 '작업 추가'로 일정을 넣어 보세요."));
   $("dayBody").replaceChildren(...out);
@@ -1202,9 +1205,9 @@ function openEvPop(id,anchor){
       h("div",{class:"pd",text:range+(late?" · 기한 지남":"")})),
   ];
   if(t.project)rows.push(h("span",{class:"pi"},ic("folder",18)),h("div",{class:"pv",text:t.project}));
-  rows.push(h("span",{class:"pi"},ic("tag",18)),h("div",{class:"pv",text:catName(t.cat)+" · "+STATUS[t.status]}));
+  rows.push(h("span",{class:"pi"},ic("tag",18)),h("div",{class:"pv",text:catName(t.cat)+(t.cat==="vacation"?"":" · "+STATUS[t.status])}));
   if(t.memo)rows.push(h("span",{class:"pi"},ic("memo",18)),h("div",{class:"pv",text:t.memo}));
-  rows.push(h("div",{class:"pfoot"},h("button",{type:"button",class:"btn"+(t.status==="done"?"":" primary"),
+  if(t.cat!=="vacation")rows.push(h("div",{class:"pfoot"},h("button",{type:"button",class:"btn"+(t.status==="done"?"":" primary"),
     text:t.status==="done"?"완료 취소":"완료로 표시",onclick:()=>{closePops();toggleDone(t)}})));
   evPop=h("div",{class:"pop evpop",role:"dialog","aria-label":t.title},
     h("div",{class:"ptools"},
